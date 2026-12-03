@@ -1,3 +1,10 @@
+<?php
+require_once __DIR__ . '/../../config/Session.php';
+if (!defined('APP_BOOTSTRAPPED')) {
+    header('Location: ' . urlBase() . '/index.php');
+    exit;
+}
+?>
 </main>
     </div>
 </div>

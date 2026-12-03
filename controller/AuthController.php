@@ -77,6 +77,50 @@ class AuthController
         exit;
     }
 
+    public function registrar(): void
+    {
+        csrfValidar();
+
+        $nome = $_POST['nome'] ?? '';
+        $login = $_POST['login'] ?? '';
+        $senha = $_POST['senha'] ?? '';
+        $confirmacao = $_POST['confirmacao_senha'] ?? '';
+
+        if (!is_string($nome) || !is_string($login) || !is_string($senha) || !is_string($confirmacao)) {
+            $this->falharCadastro('Informe dados válidos para criar sua conta.');
+        }
+
+        $nome = trim($nome);
+        $login = trim($login);
+
+        if (preg_match('/^.{1,120}$/us', $nome) !== 1 || preg_match('/^.{1,60}$/us', $login) !== 1) {
+            $this->falharCadastro('Informe um nome e usuário válidos.');
+        }
+
+        if (preg_match_all('/./us', $senha, $caracteresSenha) === false || count($caracteresSenha[0]) < 8) {
+            $this->falharCadastro('A senha deve ter pelo menos 8 caracteres.');
+        }
+
+        if ($senha !== $confirmacao) {
+            $this->falharCadastro('As senhas informadas não coincidem.');
+        }
+
+        try {
+            (new UsuarioSistemaDAO())->criar($nome, $login, $senha);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                $this->falharCadastro('Este nome de usuário já está em uso.');
+            }
+
+            http_response_code(500);
+            error_log('Falha ao cadastrar usuário do sistema: ' . $e->getMessage());
+            $this->falharCadastro('Não foi possível concluir o cadastro. Tente novamente.');
+        }
+
+        header('Location: ' . urlBase() . '/view/auth/login.php?msg=registrado', true, 302);
+        exit;
+    }
+
     public function logout(): void
     {
         $_SESSION = [];
@@ -86,6 +130,13 @@ class AuthController
         }
         session_destroy();
         header('Location: ' . urlBase() . '/view/auth/login.php?msg=saiu', true, 302);
+        exit;
+    }
+
+    private function falharCadastro(string $mensagem): void
+    {
+        $_SESSION['erro_cadastro'] = $mensagem;
+        header('Location: ' . urlBase() . '/view/auth/register.php', true, 302);
         exit;
     }
 
@@ -105,6 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     match ($acao) {
         'logout' => $auth->logout(),
+        'registrar' => $auth->registrar(),
         default  => $auth->login(),
     };
     exit;
