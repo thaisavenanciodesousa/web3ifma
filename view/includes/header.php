@@ -1,66 +1,81 @@
 <?php
 require_once __DIR__ . '/../../config/Session.php';
+if (!defined('APP_BOOTSTRAPPED')) {
+    header('Location: ' . urlBase() . '/index.php');
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Gestão</title>
+    <title>StudyManager</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .study-sidebar { min-height: 100vh; }
+        .study-sidebar .nav-link { border-radius: .75rem; }
+        .study-sidebar .nav-link.active { background: #e8f0ff; color: #174ea6 !important; }
+        .study-card { border: 0; border-radius: 1rem; }
+        @media (max-width: 767.98px) {
+            .study-sidebar { min-height: auto; }
+        }
+    </style>
 </head>
 <body class="bg-light">
 
 <div class="container-fluid">
     <div class="row min-vh-100">
-        <nav class="col-md-3 col-lg-2 d-md-block bg-dark text-white p-3 sidebar">
-            <h4 class="text-white text-center pb-3 border-bottom">Minha Aula</h4>
-            
-            <ul class="nav nav-pills flex-column mb-auto mt-3">
-                <li class="nav-item mb-1">
-                    <a href="index.php" class="nav-link text-white <?= !isset($_GET['page']) ? 'active' : '' ?>">
-                        <i class="bi bi-house-door me-2"></i> Início
-                    </a>
-                </li>
-                
-                <li class="nav-item mb-1">
-                    <a href="index.php?page=usuarioCreate" class="nav-link text-white <?= (isset($_GET['page']) && $_GET['page'] === 'usuarioCreate') ? 'active' : '' ?>">
-                        <i class="bi bi-person-plus me-2"></i> Cadastrar Usuário
-                    </a>
-                </li>
+        <?php
+        $menu = [
+            'home' => ['Início', 'bi-grid-1x2'],
+            'materias' => ['Minhas matérias', 'bi-book'],
+            'atividades' => ['Atividades', 'bi-list-check'],
+            'conteudos' => ['Conteúdos', 'bi-journal-text'],
+            'progresso' => ['Meu progresso', 'bi-bar-chart'],
+        ];
+        $usuarioAtual = usuarioLogado();
+        ?>
+        <nav class="col-md-3 col-lg-2 d-md-block bg-white border-end p-3 study-sidebar">
+            <a href="index.php" class="d-flex align-items-center gap-2 text-decoration-none text-dark fs-5 fw-semibold pb-3 border-bottom">
+                <i class="bi bi-mortarboard text-primary"></i> StudyManager
+            </a>
 
+            <ul class="nav nav-pills flex-column gap-1 mt-3">
+                <?php foreach ($menu as $pagina => [$rotulo, $icone]): ?>
                 <li class="nav-item mb-1">
-                    <a href="index.php?page=usuarioList" class="nav-link text-white <?= (isset($_GET['page']) && $_GET['page'] === 'usuarioList') ? 'active' : '' ?>">
-                        <i class="bi bi-people me-2"></i> Listar Usuários
+                    <a href="index.php<?= $pagina === 'home' ? '' : '?page=' . e($pagina) ?>"
+                       class="nav-link <?= $page === $pagina ? 'active' : 'text-dark' ?>">
+                        <i class="bi <?= e($icone) ?> me-2"></i><?= e($rotulo) ?>
                     </a>
                 </li>
-
-                <li class="nav-item mb-1">
-                    <a href="index.php?page=clienteCreate" class="nav-link text-white <?= (isset($_GET['page']) && $_GET['page'] === 'clienteCreate') ? 'active' : '' ?>">
-                        <i class="bi bi-person-plus me-2"></i> Cadastrar Cliente
-                    </a>
-                </li>
-
-                <li class="nav-item mb-1">
-                    <a href="index.php?page=clienteList" class="nav-link text-white <?= (isset($_GET['page']) && $_GET['page'] === 'clienteList') ? 'active' : '' ?>">
-                        <i class="bi bi-people me-2"></i> Listar Clientes
-                    </a>
-                </li>
+                <?php endforeach; ?>
             </ul>
 
-            <?php $u = usuarioLogado(); ?>
-            <?php if ($u): ?>
-                <hr class="border-secondary">
-                <div class="small text-white-50 mb-2">
-                    <i class="bi bi-person-circle me-1"></i>
-                    Logado como <strong class="text-white"><?= htmlspecialchars($u['nome'], ENT_QUOTES, 'UTF-8') ?></strong>
+            <?php if ($usuarioAtual): ?>
+                <div class="mt-4 pt-3 border-top">
+                    <div class="small text-muted mb-2">
+                        <i class="bi bi-person-circle me-1"></i>
+                        <?= e($usuarioAtual['nome']) ?>
+                    </div>
+                    <a href="controller/AuthController.php?acao=logout" class="btn btn-outline-secondary btn-sm w-100">
+                        <i class="bi bi-box-arrow-right me-1"></i> Sair
+                    </a>
                 </div>
-                <a href="controller/AuthController.php?acao=logout"
-                   class="btn btn-outline-light btn-sm w-100">
-                    <i class="bi bi-box-arrow-right me-1"></i> Sair
-                </a>
             <?php endif; ?>
         </nav>
 
         <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <span class="text-muted small">Seu espaço de aprendizagem</span>
+                    <h1 class="h3 mb-0"><?= e($menu[$page][0]) ?></h1>
+                </div>
+            </div>
+            <?php if (is_array($flash) && isset($flash['tipo'], $flash['mensagem'])): ?>
+                <div class="alert alert-<?= e($flash['tipo']) ?> alert-dismissible fade show" role="alert">
+                    <?= e($flash['mensagem']) ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                </div>
+            <?php endif; ?>

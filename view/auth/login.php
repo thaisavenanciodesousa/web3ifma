@@ -16,25 +16,38 @@ $msg = $_GET['msg'] ?? '';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entrar — Sistema de Gestão</title>
+    <title>Entrar — StudyManager</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body.login-page {
+            background-color: #0b1622;
+            background-image: url('../../assets/img/login-bg.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+    </style>
 </head>
-<body class="bg-dark d-flex align-items-center min-vh-100">
+<body class="login-page d-flex align-items-center min-vh-100">
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-5 col-lg-4">
             <div class="card shadow-lg border-0">
-                <div class="card-body p-4">
+                <div class="card-body p-4 bg-white rounded-2">
                     <div class="text-center mb-4">
-                        <i class="bi bi-shield-lock-fill text-primary" style="font-size:2.5rem"></i>
-                        <h1 class="h4 mt-2 mb-1">Sistema de Gestão</h1>
-                        <p class="text-muted small mb-0">Acesso restrito — Grupo C</p>
+                        <i class="bi bi-mortarboard-fill text-primary" style="font-size:2.5rem"></i>
+                        <h1 class="h4 mt-2 mb-0">StudyManager</h1>
                     </div>
 
                     <?php if ($msg === 'saiu'): ?>
                         <div class="alert alert-info py-2 small">
                             <i class="bi bi-box-arrow-right me-1"></i> Sessão encerrada.
+                        </div>
+                    <?php elseif ($msg === 'registrado'): ?>
+                        <div class="alert alert-success py-2 small">
+                            <i class="bi bi-check-circle me-1"></i> Cadastro realizado. Você já pode entrar.
                         </div>
                     <?php endif; ?>
 
@@ -59,7 +72,7 @@ $msg = $_GET['msg'] ?? '';
                             <div class="input-group">
                                 <span class="input-group-text"><i class="bi bi-person"></i></span>
                                 <input type="text" class="form-control" id="login" name="login"
-                                       placeholder="maria, thaisa, daniel, keliane"
+                                       placeholder="Usuário"
                                        required autofocus>
                             </div>
                         </div>
@@ -82,12 +95,15 @@ $msg = $_GET['msg'] ?? '';
                             <i class="bi bi-box-arrow-in-right me-1"></i> Entrar
                         </button>
                     </form>
+
+                    <div class="text-center mt-3">
+                        <span class="text-muted small">Ainda não tem uma conta?</span>
+                        <a href="register.php" class="btn btn-outline-primary w-100 mt-2">
+                            <i class="bi bi-person-plus me-1"></i> Cadastrar
+                        </a>
+                    </div>
                 </div>
             </div>
-
-            <p class="text-center text-white-50 small mt-3 mb-0">
-                HTTP/1.1 sobre TCP · porta <?= (($_SERVER['SERVER_PORT'] ?? 80) == 443) ? '443 (HTTPS)' : '80' ?>
-            </p>
         </div>
     </div>
 </div>
